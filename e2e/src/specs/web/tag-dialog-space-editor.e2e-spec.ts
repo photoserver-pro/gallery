@@ -35,14 +35,13 @@ const attachScreenshot = async (page: Page, name: string) => {
   await test.info().attach(name, { body, contentType: 'image/png' });
 };
 
+// Opens the photo inside the space by its address, not by a click on its tile: at phone width the open filter panel
+// leaves tiles so small that a click in the middle selects the photo instead of opening it, and the opening animation
+// would cover the first screenshots.
 const openPhotoFromSpace = async (page: Page, spaceId: string, assetId: string) => {
-  const bucketsResponse = page.waitForResponse((response) => response.url().includes('/timeline/buckets'));
-  await page.goto(`/spaces/${spaceId}`);
-  await bucketsResponse;
-  await page.waitForSelector('[data-testid="discovery-timeline"]');
-  await page.locator(`[data-thumbnail-focus-container][data-asset="${assetId}"]`).click();
-  await page.waitForURL(`/spaces/${spaceId}/photos/${assetId}`);
+  await page.goto(`/spaces/${spaceId}/photos/${assetId}`);
   await page.waitForSelector('#immich-asset-viewer');
+  await expect(page).toHaveURL(`/spaces/${spaceId}/photos/${assetId}`);
 };
 
 const openInfoPanel = async (page: Page) => {
