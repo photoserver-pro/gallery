@@ -377,6 +377,37 @@ The `rbac-3` visibility guards (`asset.service.ts:219-224`, `:322-327`) sit _ins
 `AssetUpdate` becomes. That is why §6.3 pins them as regressions rather than treating them as
 untouched.
 
+### 4.8 The tag dialog of Immich v4 (added 2026-12-22)
+
+`Permission.AssetUpdate` has since gone back to Immich's meaning, owner only; the sites this design grants call
+`requireAssetEditAccess` / `checkAssetEditAccess` (`server/src/gallery/utils/access-grants.ts`). Immich v4 rebuilt the
+tag dialog on two endpoints that came with `AssetUpdate` and so shut space Owners and Editors out:
+
+- `POST /tags/assets/search` (`TagService.getAllForAssets`). The dialog loads the assignments first and enables "Save
+  tags" only when that succeeds, so on a member's asset nobody but its owner could tag at all, although
+  `PUT /tags/assets` allows it.
+- `DELETE /tags/assets` (`TagService.bulkUntagAssets`). It dropped a member's asset without a word, so an Editor's own
+  tag stayed when they removed it in the dialog.
+
+Both now use the rule `bulkTagAssets` uses. For an asset of O, a member of space S:
+
+| Actor                                                                                                             | Read the assignments | Tag             | Untag           |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------- | --------------- | --------------- |
+| O, Owner of S, Editor of S                                                                                        | allowed              | their own tags  | their own tags  |
+| Viewer of S, partner of O, album editor, album viewer, shared link session, non-member, server admin not a member | refused (400)        | asset left out  | asset left out  |
+
+Another user's tag is left out of every tag and untag request, also for O (`Permission.TagAsset`, the tag's owner only).
+A read that names one asset the caller may not edit is refused as a whole; a tag or untag request handles the rest.
+
+This ships on by default, because it gives no one a new capability or new data:
+
+- The read returns tag ids per asset. Everyone who may edit an asset may read it, and `GET /assets/{id}` already lists
+  every tag on it, with its value, to every reader (#796).
+- A tag's owner may already unlink their tag from any asset, one tag at a time, with `DELETE /tags/{id}/assets`.
+
+Matrix: `server/test/medium/specs/gallery/tag-dialog-endpoints.medium.spec.ts`. `PUT /tags/{id}/assets`
+(`TagService.addAssets`) keeps `AssetUpdate`: no Gallery client uses it.
+
 ---
 
 ## 5. Architecture — web
