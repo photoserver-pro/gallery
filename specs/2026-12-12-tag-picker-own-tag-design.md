@@ -1,6 +1,6 @@
 # Picking a tag in the tag dialog tags with the caller's own tag of that value
 
-Status: design, 2026-12-12; brought to the tag dialog of Immich v4 on 2026-12-22. "Problem" and "Current state"
+Status: implemented; design of 2026-12-12, brought to the tag dialog of Immich v4 on 2026-12-22. "Problem" and "Current state"
 describe the dialog before this change on Immich `v3.4.2` (`main` at `bc906bc646f` with commit A of this PR,
 `specs/2026-12-11-tag-non-owner-owner-metadata-design.md`), and their paths and lines refer to that state. Every other
 section describes the design on Immich `v4.0.1`, against which the upstream diff is measured; line numbers under "Action
@@ -384,8 +384,9 @@ All web, runnable locally (vitest browser mode), no Docker.
    (`canEdit` true, not owner), space Viewer, partner, album editor, album viewer (`canEdit` false), shared link session
    (`canEdit` false), logged out; plus `canEdit` absent for the owner (true) and for a non-owner (false), and tags
    disabled (false). Mutation check: with the override removed the logged-in non-editing rows turn true.
-4. The server side is covered by the matrix section 4.8 of `specs/2026-08-14-space-editor-asset-permissions-design.md`
-   names. No web e2e: the web e2e suite has no tagging journey with two users and a space to extend.
+4. The server side is covered by the medium matrix that section 4.8 of
+   `specs/2026-08-14-space-editor-asset-permissions-design.md`
+   names, green and mutation-checked in CI. No web e2e: the web e2e suite has no tagging journey with two users and a space to extend.
 
 AGENTS.md rule 7 asks for an enumerating medium matrix for authorization decisions on the server; this change adds
 none. The client-side condition is enumerated by test 3.

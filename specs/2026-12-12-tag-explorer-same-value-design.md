@@ -1,10 +1,10 @@
 # The tag explorer groups tags of the same value and offers edits only on your own tag
 
-Status: design, 2026-12-12, revised 2026-12-13 for #1398. Base: `main` at `b586cb20a15` (which includes #1398, the
-tag owner in `GET /tags`) with commits A (`specs/2026-12-11-tag-non-owner-owner-metadata-design.md`), B
+Status: implemented; design of 2026-12-12, revised 2026-12-13 for #1398. Base: `main` at `b586cb20a15` (which includes
+#1398, the tag owner in `GET /tags`) with commits A (`specs/2026-12-11-tag-non-owner-owner-metadata-design.md`), B
 (`specs/2026-12-12-tag-picker-own-tag-design.md`) and C (`specs/2026-12-12-tag-remove-own-on-others-photo-design.md`)
-of this PR on top; every path and line below refers to that state. Upstream reference: Immich `v3.4.2` (`branding/config.json` `upstream.version`), diffs measured against the tag
-`v3.4.2`.
+of this PR on top; every path and line below refers to that state, except under "Upstream impact", which was measured
+again after the move to Immich `v4.0.1`.
 
 ## Summary
 
@@ -176,7 +176,7 @@ do, checked in the code:
 4. `tagIdsOfValue(tags, path)`: every id in `tags` whose value equals `path`, in the server's order; empty for a path no
    listed tag has.
 
-`web/src/routes/(user)/tags/[[photos=photos]]/[[assetId=id]]/+page.svelte` (upstream file with fork lines), planned
+`web/src/routes/(user)/tags/[[photos=photos]]/[[assetId=id]]/+page.svelte` (upstream file with fork lines), the
 hooks:
 
 1. One namespace import of the helpers (`import * as tagExplorer`).
@@ -252,15 +252,15 @@ pairing does not occur in practice because the server serves the web.
 
 ## Upstream impact
 
-Measured with `git diff --numstat` against the tag and against the base.
+Measured with `git diff --numstat` against the tag `v4.0.1` and against `main`.
 
 | File                                                                     | Base vs tag | With this change vs tag | Change vs base | What changes                                     |
 | ------------------------------------------------------------------------ | ----------- | ----------------------- | -------------- | ------------------------------------------------ |
-| `web/src/routes/(user)/tags/[[photos=photos]]/[[assetId=id]]/+page.svelte` | +35 / −2    | +40 / −4                | +5 / −2        | one namespace import of the helpers; `const ownIds = $derived(...)`; `:46` tree line 1:1; one added `tagIds` line in the options; `:109` actions line 1:1 |
+| `web/src/routes/(user)/tags/[[photos=photos]]/[[assetId=id]]/+page.svelte` | +41 / −2    | +47 / −4                | +6 / −2        | one namespace import of the helpers; `tags`, `ownIds` and the tree as derived lines; one added `tagIds` line in the options; the actions line 1:1 |
 | `web/src/lib/utils/tree-utils.ts`                                         | identical   | identical               | none           | none                                             |
 | `web/src/lib/services/tag.service.ts`                                     | identical   | identical               | none           | none                                             |
 | `web/src/routes/(user)/tags/[[photos=photos]]/[[assetId=id]]/+page.ts`    | identical   | identical               | none           | none                                             |
-| `web/src/lib/managers/timeline-manager/timeline-manager.svelte.ts`        | +156 / −40  | +156 / −40              | none           | none; `tagId` is still sent, so `isExcluded` keeps working |
+| `web/src/lib/managers/timeline-manager/timeline-manager.svelte.ts`        | +154 / −30  | +154 / −30              | none           | none; `tagId` is still sent, so `isExcluded` keeps working |
 | `docs/docs/features/tags.md`                                              | +1 / −1     | +3 / −1                 | +2             | the shared space paragraph (commits B, C and D)  |
 | `open-api/immich-openapi-specs.json`, `packages/sdk/src/fetch-client.ts`  | generated   | generated               | none           | none                                             |
 

@@ -11,8 +11,9 @@ in the "foreign" operations, a tag the actor does not own. All links of both pho
 request and compared as a whole, so a refused part must leave no write. Expectations are the design's table written out
 row by row in TRUTH.
 
-To be mutation-checked once in CI with both edit checks put back to `Permission.AssetUpdate`; expected: the space owner
-and space editor rows fail at `read` and `untagOwn`, and with them the grid.
+Mutation-checked once in CI with both edit checks put back to `Permission.AssetUpdate`: 3 of 11 tests failed. The space
+owner and space editor rows had `read` rejected and `untagOwn` kept, and with them the grid; their other four cells and
+the other eight rows stayed as they are here.
 */
 import { BadRequestException } from '@nestjs/common';
 import { Kysely } from 'kysely';

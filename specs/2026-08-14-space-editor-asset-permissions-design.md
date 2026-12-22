@@ -405,7 +405,10 @@ This ships on by default, because it gives no one a new capability or new data:
   every tag on it, with its value, to every reader (#796).
 - A tag's owner may already unlink their tag from any asset, one tag at a time, with `DELETE /tags/{id}/assets`.
 
-Matrix: `server/test/medium/specs/gallery/tag-dialog-endpoints.medium.spec.ts`. `PUT /tags/{id}/assets`
+Matrix: `server/test/medium/specs/gallery/tag-dialog-endpoints.medium.spec.ts`, mutation-checked once in CI: with both
+checks back on `AssetUpdate` the Owner and Editor rows fail at reading and untagging, no other row does.
+
+`PUT /tags/{id}/assets`
 (`TagService.addAssets`) keeps `AssetUpdate`: no Gallery client uses it.
 
 ---
