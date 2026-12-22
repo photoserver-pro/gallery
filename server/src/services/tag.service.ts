@@ -14,7 +14,7 @@ import {
   mapTag,
 } from 'src/dtos/tag.dto.js';
 import { JobName, JobStatus, Permission, QueueName } from 'src/enum.js';
-import { checkAssetEditAccess, requireAssetEditAccess } from 'src/gallery/utils/access-grants.js';
+import { checkAssetEditAccess } from 'src/gallery/utils/access-grants.js';
 import { galleryTagBulkFeedback } from 'src/gallery/utils/tag-bulk-feedback.js';
 import { ownAssetIds } from 'src/gallery/utils/tag-owner-metadata.js';
 import { Resource } from 'src/resource-paths.js';
@@ -39,7 +39,7 @@ export class TagService extends BaseService {
   }
 
   async getAllForAssets(auth: AuthDto, assetIds: string[]): Promise<TagsForAssetsResponseDto[]> {
-    await requireAssetEditAccess(this.accessRepository, { auth, ids: assetIds });
+    await this.requireAccess({ auth, permission: Permission.AssetUpdate, ids: assetIds });
     return this.tagRepository.getIdsForAssets(assetIds);
   }
 
@@ -132,7 +132,7 @@ export class TagService extends BaseService {
   async bulkUntagAssets(auth: AuthDto, dto: TagBulkAssetsDto): Promise<TagBulkAssetsResponseDto> {
     const [tagIds, assetIds] = await Promise.all([
       this.checkAccess({ auth, permission: Permission.TagAsset, ids: dto.tagIds }),
-      checkAssetEditAccess(this.accessRepository, { auth, ids: dto.assetIds }),
+      this.checkAccess({ auth, permission: Permission.AssetUpdate, ids: dto.assetIds }),
     ]);
 
     const results = await this.tagRepository.deleteAssetIds([...tagIds], [...assetIds]);
